@@ -1,15 +1,66 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>org.jetbrains.plugins.template</id>
-    <name>IntelliJ Platform Plugin Template</name>
-    <vendor>JetBrains</vendor>
+    <id>dev.csstorfs</id>
+    <name>CSS to RFS</name>
+    <vendor url="https://github.com/janniksohn">Jannik Sohn</vendor>
 
     <depends>com.intellij.modules.platform</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <description><![CDATA[
+        A JetBrains IDE plugin that converts between standard CSS property declarations and
+        <a href="https://github.com/twbs/rfs">Bootstrap RFS</a> <code>@include rfs()</code> mixin syntax.
+
+        <h3>Features</h3>
+        <ul>
+            <li>Convert CSS properties to RFS @include syntax (e.g. <code>font-size: 1.25rem;</code> to <code>@include rfs(1.25rem, font-size);</code>)</li>
+            <li>Convert RFS @include syntax back to CSS properties</li>
+            <li>Auto-detects conversion direction based on selected text</li>
+            <li>Available via right-click context menu and keyboard shortcut</li>
+            <li>Smart defaults: only transforms padding, margin (all variants), and gap properties</li>
+            <li>Configurable: add extra properties or exclude default ones via Settings</li>
+            <li>Right-click CSS/SCSS files to convert the entire file to RFS</li>
+        </ul>
+
+        <h3>Usage</h3>
+        <ul>
+            <li>Select CSS or RFS text in the editor, right-click and choose <b>Toggle CSS/RFS</b>, or press <code>Ctrl+Alt+R</code> / <code>Cmd+Alt+R</code></li>
+            <li>Right-click a CSS/SCSS file in the project tree and choose <b>Convert File to RFS</b></li>
+            <li>Configure which properties are transformed in <b>Settings | Tools | CSS to RFS</b></li>
+        </ul>
+    ]]></description>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="org.jetbrains.plugins.template.startup.MyProjectActivity" />
+        <applicationService
+            serviceImplementation="dev.csstorfs.CssToRfsSettings"/>
+        <applicationConfigurable
+            parentId="tools"
+            instance="dev.csstorfs.CssToRfsConfigurable"
+            id="dev.csstorfs.CssToRfsConfigurable"
+            displayName="CSS to RFS"/>
     </extensions>
+
+    <actions>
+        <action
+            id="CssToRfs.Toggle"
+            class="dev.csstorfs.CssToRfsAction"
+            text="Toggle CSS/RFS"
+            description="Convert between CSS properties and Bootstrap RFS @include syntax">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <keyboard-shortcut
+                keymap="$default"
+                first-keystroke="ctrl alt R"/>
+            <keyboard-shortcut
+                keymap="Mac OS X 10.5+"
+                first-keystroke="meta alt R"/>
+        </action>
+
+        <action
+            id="CssToRfs.ConvertFile"
+            class="dev.csstorfs.CssToRfsFileAction"
+            text="Convert File to RFS"
+            description="Convert all CSS properties in this file to Bootstrap RFS @include syntax">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
